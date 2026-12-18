@@ -1,325 +1,53 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI Chart Bot 2.0</title>
-
-<style>
-* {box-sizing:border-box;}
-
-body {
-  background:#101827;
-  color:white;
-  font-family:Arial,sans-serif;
-  padding:18px;
-  margin:0;
-}
-
-h1 {color:#38bdf8;}
-h2 {color:#38bdf8;font-size:20px;}
-
-.card {
-  background:#1e293b;
-  padding:18px;
-  border-radius:14px;
-  margin:16px 0;
-}
-
-label {
-  display:block;
-  margin-top:15px;
-  font-weight:bold;
-}
-
-select,input {
-  width:100%;
-  padding:13px;
-  margin-top:8px;
-  border-radius:8px;
-  border:1px solid #475569;
-  background:#0f172a;
-  color:white;
-  font-size:16px;
-}
-
-button {
-  width:100%;
-  padding:14px;
-  margin-top:18px;
-  border-radius:8px;
-  background:#0284c7;
-  color:white;
-  border:0;
-  font-size:17px;
-  font-weight:bold;
-}
-
-.result {
-  color:#38bdf8;
-  font-size:21px;
-  font-weight:bold;
-}
-
-.small {
-  color:#cbd5e1;
-  line-height:1.6;
-}
-
-.tag {
-  color:#fbbf24;
-  font-weight:bold;
-}
-
-.footer {
-  text-align:center;
-  color:#94a3b8;
-  font-size:12px;
-  padding:20px;
-}
-</style>
-</head>
-
-<body>
-
-<h1>AI Chart Bot 2.0</h1>
-<p>Educational Market Analysis Assistant</p>
-
 <div class="card">
-<h2>1. Chart Pattern Analysis</h2>
+  <h2>📸 Upload Chart Screenshot</h2>
 
-<label>Select Pattern</label>
-<select id="pattern">
-<option value="">Choose pattern</option>
-<option>Double Top</option>
-<option>Double Bottom</option>
-<option>Head and Shoulders</option>
-<option>Inverse Head and Shoulders</option>
-<option>Ascending Triangle</option>
-<option>Descending Triangle</option>
-<option>Symmetrical Triangle</option>
-<option>Bull Flag</option>
-<option>Bear Flag</option>
-<option>Rectangle</option>
-</select>
-</div>
+  <input
+    type="file"
+    id="chartUpload"
+    accept="image/*"
+  >
 
-<div class="card">
-<h2>2. Candlestick Learning</h2>
+  <img
+    id="chartPreview"
+    style="width:100%; margin-top:15px; display:none; border-radius:10px;"
+  >
 
-<label>Select Candlestick</label>
-<select id="candle">
-<option value="">Choose candle</option>
-<option>Doji</option>
-<option>Hammer</option>
-<option>Shooting Star</option>
-<option>Bullish Engulfing</option>
-<option>Bearish Engulfing</option>
-<option>Morning Star</option>
-<option>Evening Star</option>
-</select>
-</div>
+  <button onclick="analyzeChart()">
+    Analyze Chart
+  </button>
 
-<div class="card">
-<h2>3. RSI Analysis</h2>
-
-<label>Enter RSI Value (0–100)</label>
-<input type="number" id="rsi"
-min="0" max="100" step="0.1"
-placeholder="Example: 55">
-
-<p class="small">
-RSI is a momentum indicator. Its interpretation depends on market context.
-</p>
-</div>
-
-<div class="card">
-<h2>4. MACD Analysis</h2>
-
-<label>Select MACD Condition</label>
-<select id="macd">
-<option value="">Choose condition</option>
-<option>Bullish Crossover</option>
-<option>Bearish Crossover</option>
-<option>Above Zero</option>
-<option>Below Zero</option>
-<option>Near Zero</option>
-</select>
-</div>
-
-<div class="card">
-<h2>5. Market Trend</h2>
-
-<label>Select Trend</label>
-<select id="trend">
-<option value="">Choose trend</option>
-<option>Uptrend</option>
-<option>Downtrend</option>
-<option>Sideways</option>
-</select>
-</div>
-
-<div class="card">
-<h2>6. Support & Resistance</h2>
-
-<label>Support Price (optional)</label>
-<input type="number" id="support"
-step="any" placeholder="Enter support price">
-
-<label>Resistance Price (optional)</label>
-<input type="number" id="resistance"
-step="any" placeholder="Enter resistance price">
-</div>
-
-<button onclick="analyse()">Analyse Chart</button>
-
-<div class="card" id="output">
-<h2>Analysis Result</h2>
-<p id="result" class="result">Waiting for analysis...</p>
-<p id="details" class="small">
-Enter your chart observations above.
-</p>
-</div>
-
-<div class="card">
-<h2>Learning Notes</h2>
-<p class="small">
-• RSI: Momentum indicator.<br>
-• MACD: Trend and momentum indicator.<br>
-• Support: A price area where buying interest may appear.<br>
-• Resistance: A price area where selling interest may appear.<br>
-• Candlesticks: Show price movement during a selected period.
-</p>
-</div>
-
-<div class="footer">
-AI Chart Bot 2.0 | Educational Use Only
+  <p id="analysisResult">
+    Upload your chart to begin.
+  </p>
 </div>
 
 <script>
-const patternInfo = {
-"Double Top":
-"Two similar peaks may indicate resistance.",
-"Double Bottom":
-"Two similar lows may indicate support.",
-"Head and Shoulders":
-"Three peaks with a higher middle peak.",
-"Inverse Head and Shoulders":
-"Three lows with a lower middle low.",
-"Ascending Triangle":
-"Higher lows with relatively flat resistance.",
-"Descending Triangle":
-"Lower highs with relatively flat support.",
-"Symmetrical Triangle":
-"Lower highs and higher lows form a narrowing range.",
-"Bull Flag":
-"A consolidation pattern following an upward move.",
-"Bear Flag":
-"A consolidation pattern following a downward move.",
-"Rectangle":
-"Price moves between horizontal support and resistance."
-};
+const upload = document.getElementById("chartUpload");
 
-const candleInfo = {
-"Doji":"Shows indecision between buyers and sellers.",
-"Hammer":"May indicate rejection of lower prices.",
-"Shooting Star":"May indicate rejection of higher prices.",
-"Bullish Engulfing":"A bullish candle covers the previous bearish candle.",
-"Bearish Engulfing":"A bearish candle covers the previous bullish candle.",
-"Morning Star":"A three-candle pattern often studied as a bullish reversal.",
-"Evening Star":"A three-candle pattern often studied as a bearish reversal."
-};
+upload.addEventListener("change", function() {
+  const file = this.files[0];
 
-function analyse() {
-  const pattern = document.getElementById("pattern").value;
-  const candle = document.getElementById("candle").value;
-  const rsiText = document.getElementById("rsi").value;
-  const macd = document.getElementById("macd").value;
-  const trend = document.getElementById("trend").value;
-  const support = document.getElementById("support").value;
-  const resistance = document.getElementById("resistance").value;
+  if (!file) return;
 
-  const result = document.getElementById("result");
-  const details = document.getElementById("details");
+  const preview = document.getElementById("chartPreview");
+  preview.src = URL.createObjectURL(file);
+  preview.style.display = "block";
 
-  let notes = [];
+  document.getElementById("analysisResult").innerText =
+    "Screenshot uploaded successfully!";
+});
 
-  if (!pattern && !candle && rsiText === "" &&
-      !macd && !trend && !support && !resistance) {
-    result.textContent = "Enter chart observations";
-    details.textContent = "Select at least one analysis field.";
+function analyzeChart() {
+  const file = upload.files[0];
+
+  if (!file) {
+    alert("Please upload a chart screenshot.");
     return;
   }
 
-  if (pattern) {
-    notes.push("Pattern: " + pattern + ". " + patternInfo[pattern]);
-  }
-
-  if (candle) {
-    notes.push("Candlestick: " + candle + ". " + candleInfo[candle]);
-  }
-
-  if (rsiText !== "") {
-    const rsi = Number(rsiText);
-
-    if (!Number.isFinite(rsi) || rsi < 0 || rsi > 100) {
-      result.textContent = "Invalid RSI value";
-      details.textContent = "Enter a value between 0 and 100.";
-      return;
-    }
-
-    if (rsi >= 70) {
-      notes.push("RSI: " + rsi + " — traditionally considered an overbought zone.");
-    } else if (rsi <= 30) {
-      notes.push("RSI: " + rsi + " — traditionally considered an oversold zone.");
-    } else {
-      notes.push("RSI: " + rsi + " — within the commonly observed middle range.");
-    }
-  }
-
-  if (macd) {
-    notes.push("MACD: " + macd + ". This describes the selected MACD condition.");
-  }
-
-  if (trend) {
-    notes.push("Market trend: " + trend + ".");
-  }
-
-  if (support !== "") {
-    const s = Number(support);
-    if (!Number.isFinite(s) || s <= 0) {
-      result.textContent = "Invalid support price";
-      details.textContent = "Enter a positive price.";
-      return;
-    }
-    notes.push("Support reference: " + s);
-  }
-
-  if (resistance !== "") {
-    const r = Number(resistance);
-    if (!Number.isFinite(r) || r <= 0) {
-      result.textContent = "Invalid resistance price";
-      details.textContent = "Enter a positive price.";
-      return;
-    }
-    notes.push("Resistance reference: " + r);
-  }
-
-  if (support !== "" && resistance !== "" &&
-      Number(support) >= Number(resistance)) {
-    result.textContent = "Check price levels";
-    details.textContent =
-      "Support should be below resistance in this example. Check your entries.";
-    return;
-  }
-
-  result.textContent = "Educational Analysis Complete";
-  details.textContent = notes.join(" ") +
-    " These are observations, not predictions or trading instructions. " +
-    "Confirm patterns using actual price data and market context.";
+  document.getElementById("analysisResult").innerText =
+    "Screenshot ready for educational analysis.";
 }
-</script>
-
-</body>
-  </html>
-  
+    </script>
+    
